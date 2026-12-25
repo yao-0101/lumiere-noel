@@ -1,12 +1,12 @@
 # 微光圣诞 · LUMIÈRE NOËL
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 一个圣诞主题的单页互动站点：点亮水晶球、挂满愿望树、生成并导出贺卡、用 Web Audio 实时合成壁炉环境音。
 
 纯静态，运行时零依赖、零构建、零后端；三个文件（`index.html` / `styles.css` / `app.js`）放在任意静态服务器上即可运行。仓库附带 46 条 Playwright 端到端测试和 GitHub Actions 工作流。
 
 ## 预览
-
-> 六张图统一输出为 1200 × 900 画幅，在 GitHub、本地 Markdown 预览与窄屏下都保持等大、等比例显示。
 
 | 桌面端 · 首屏 | 桌面端 · 愿望树 |
 | --- | --- |
@@ -14,7 +14,7 @@
 | **桌面端 · 贺卡与火漆印** | **桌面端 · 壁炉电台** |
 | ![贺卡与火漆印](docs/screenshots/desktop-card.jpg) | ![壁炉电台播放中](docs/screenshots/desktop-fireside.jpg) |
 | **移动端 · 首屏（390 × 844 渲染）** | **导出的贺卡 PNG（1200 × 900）** |
-| ![移动端首屏](docs/screenshots/mobile-hero.jpg) | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
+| <div align="center"><img src="docs/screenshots/mobile-hero.jpg" width="160" alt="移动端首屏"></div> | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
 
 ## 功能与实现
 
@@ -158,14 +158,6 @@ npm run report        # 查看上次的 HTML 报告
 | `accessibility.spec.js`  | 6  | 语言与地标、跳转链接首个可聚焦、按钮均有可访问名称、表单标签关联、`aria-pressed` / `aria-live`                 |
 
 **持续集成**：`.github/workflows/ci.yml` 在 push 到 `main`、PR 和手动触发时运行：`npm ci` → `npm run lint` → 安装 Chromium → `npm test`，并把 `playwright-report/` 作为产物上传（保留 7 天）。CI 下重试 2 次、并发 2 个 worker。
-
-推送后如果希望在 README 顶部显示 CI 状态徽章，把下面这行加到标题下方（替换用户名与仓库名）：
-
-```markdown
-[![CI](https://github.com/<你的用户名>/<仓库名>/actions/workflows/ci.yml/badge.svg)](https://github.com/<你的用户名>/<仓库名>/actions)
-```
-
-> 默认不内置徽章：仓库内的相对路径徽章只在 GitHub 网页上有效，本地 Markdown 预览会显示为图片加载失败；写死绝对地址则在推送前同样无法显示。
 
 ## 可调参数
 
