@@ -1,0 +1,14 @@
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 工具与依赖
+node_modules/
+.tools/
+.workbuddy/
+*.zip
+*.genie
+*.log
