@@ -1,31 +1,31 @@
 # 微光圣诞 · LUMIÈRE NOËL
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-
 一个圣诞主题的单页互动站点：点亮水晶球、挂满愿望树、生成并导出贺卡、用 Web Audio 实时合成壁炉环境音。
 
 纯静态，运行时零依赖、零构建、零后端；三个文件（`index.html` / `styles.css` / `app.js`）放在任意静态服务器上即可运行。仓库附带 46 条 Playwright 端到端测试和 GitHub Actions 工作流。
 
 ## 预览
 
+> 六张图统一输出为 1200 × 900 画幅，在 GitHub、本地 Markdown 预览与窄屏下都保持等大、等比例显示。
+
 | 桌面端 · 首屏 | 桌面端 · 愿望树 |
 | --- | --- |
 | ![桌面端首屏](docs/screenshots/desktop-hero.jpg) | ![愿望树挂满](docs/screenshots/desktop-tree.jpg) |
 | **桌面端 · 贺卡与火漆印** | **桌面端 · 壁炉电台** |
 | ![贺卡与火漆印](docs/screenshots/desktop-card.jpg) | ![壁炉电台播放中](docs/screenshots/desktop-fireside.jpg) |
-| **移动端 · 首屏（390 × 844）** | **导出的贺卡 PNG（1200 × 900）** |
+| **移动端 · 首屏（390 × 844 渲染）** | **导出的贺卡 PNG（1200 × 900）** |
 | ![移动端首屏](docs/screenshots/mobile-hero.jpg) | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
 
 ## 功能与实现
 
-| 模块 | 交互 | 实现要点 |
-| --- | --- | --- |
-| **01 水晶球** | 点击水晶球或「摇一摇水晶球」按钮，切换点亮 / 复原状态 | 手写 SVG 树与装饰由 `buildGlobeDecor` 按固定种子（`seededRandom(20261225)`）生成；状态类 `.is-lit` / `.is-shaking`；指针移动写入 `--tilt-x` / `--tilt-y`，CSS 以 `perspective(1100px) rotateX(-3.2deg) rotateY(4.2deg)` 做轻微视差；Web Audio 合成风铃声 |
-| **02 愿望树** | 5 个愿望 chip 逐枚挂上 / 取下、「全部挂上」「重新挂」 | 挂饰坐标与颜色定义在 `WISHES`；`Set` 维护已挂状态，同步 `aria-pressed` 与进度条 `aria-valuenow`；挂满 5 枚触发 `.is-complete` 并生成 28 片 CSS 彩纸（3.4s 后自动移除） |
-| **03 贺卡** | 输入收件人 / 署名 / 祝福语，切换 3 套底色，盖火漆印，导出 PNG | 输入事件直写预览节点（`updateCardLive`）；三套主题色板在 `CARD_THEMES`；火漆印为 `.is-sealed` 状态，修改任一字段自动解封；导出由离屏 Canvas 按 1200 × 900 重绘全部元素后 `toBlob('image/png')`，文件名 `微光圣诞贺卡-{主题名}-给{收件人}.png` |
-| **04 壁炉电台** | 播放 / 暂停，炉火、风雪、八音盒三层独立开关，音量滑块 | 单个 `AudioContext` 懒初始化；复用一段 3 秒布朗噪声缓冲：炉火 = `lowpass` + 随机噼啪包络，风雪 = `bandpass` + LFO 调制，八音盒 = 正弦基频 + 三角泛音按 `MUSIC_BOX_MELODY` 调度（节拍 `0.34s`）；三层全关自动暂停，`visibilitychange` 切后台自动暂停 |
-| **本地记忆** | 刷新后恢复愿望与贺卡草稿 | 键名 `lumiere-noel:v1`，读写包在 `try/catch` 中，隐私模式或配额不足时静默降级 |
-| **分享** | 桌面一键复制链接；触屏调起系统分享 | 桌面用 Clipboard API；`matchMedia('(pointer: coarse)')` 命中时改为 `navigator.share`，不支持或取消时回退复制 |
+| 模块          | 交互                                    | 实现要点                                                                                                                                                                                                             |
+| ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **01 水晶球**  | 点击水晶球或「摇一摇水晶球」按钮，切换点亮 / 复原状态          | 手写 SVG 树与装饰由 `buildGlobeDecor` 按固定种子（`seededRandom(20261225)`）生成；状态类 `.is-lit` / `.is-shaking`；指针移动写入 `--tilt-x` / `--tilt-y`，CSS 以 `perspective(1100px) rotateX(-3.2deg) rotateY(4.2deg)` 做轻微视差；Web Audio 合成风铃声 |
+| **02 愿望树**  | 5 个愿望 chip 逐枚挂上 / 取下、「全部挂上」「重新挂」      | 挂饰坐标与颜色定义在 `WISHES`；`Set` 维护已挂状态，同步 `aria-pressed` 与进度条 `aria-valuenow`；挂满 5 枚触发 `.is-complete` 并生成 28 片 CSS 彩纸（3.4s 后自动移除）                                                                                      |
+| **03 贺卡**   | 输入收件人 / 署名 / 祝福语，切换 3 套底色，盖火漆印，导出 PNG | 输入事件直写预览节点（`updateCardLive`）；三套主题色板在 `CARD_THEMES`；火漆印为 `.is-sealed` 状态，修改任一字段自动解封；导出由离屏 Canvas 按 1200 × 900 重绘全部元素后 `toBlob('image/png')`，文件名 `微光圣诞贺卡-{主题名}-给{收件人}.png`                                         |
+| **04 壁炉电台** | 播放 / 暂停，炉火、风雪、八音盒三层独立开关，音量滑块          | 单个 `AudioContext` 懒初始化；复用一段 3 秒布朗噪声缓冲：炉火 = `lowpass` + 随机噼啪包络，风雪 = `bandpass` + LFO 调制，八音盒 = 正弦基频 + 三角泛音按 `MUSIC_BOX_MELODY` 调度（节拍 `0.34s`）；三层全关自动暂停，`visibilitychange` 切后台自动暂停                                  |
+| **本地记忆**    | 刷新后恢复愿望与贺卡草稿                          | 键名 `lumiere-noel:v1`，读写包在 `try/catch` 中，隐私模式或配额不足时静默降级                                                                                                                                                           |
+| **分享**      | 桌面一键复制链接；触屏调起系统分享                     | 桌面用 Clipboard API；`matchMedia('(pointer: coarse)')` 命中时改为 `navigator.share`，不支持或取消时回退复制                                                                                                                          |
 
 ## 技术栈与约束
 
@@ -146,39 +146,47 @@ npm run report        # 查看上次的 HTML 报告
 
 **夹具行为**（`tests/fixtures.js`）：每个用例打开 `/`，等待 `document.fonts.ready`（最多 4 秒），并收集 `pageerror` 与非字体类的 `console.error`；字体加载失败（离线或网络受限）产生的噪声被过滤，保证测试不依赖外网。
 
-| 用例文件 | 条数 | 关注点 |
-| --- | --- | --- |
-| `home.spec.js` | 5 | 标题唯一、区块与页脚齐全、导航随滚动高亮、无横向溢出 |
-| `globe.spec.js` | 5 | 点亮 / 复原、按钮联动、键盘 Enter 点亮、指针视差与移出回正、reduced-motion 下仍可点亮 |
-| `wish-tree.spec.js` | 5 | 计数与进度同步、取下愿望、逐一点亮 5 枚触发彩纸、一键挂满与重置 |
-| `greeting-card.spec.js` | 6 | 输入实时同步、三套主题互斥、空祝福拦截并聚焦、盖章后修改自动解封、导出文件为 1200 × 900 的合法 PNG（校验文件名、文件头与 IHDR 宽高） |
-| `fireside-radio.spec.js` | 5 | 播放 / 暂停、逐层关闭时标题联动、全关自动暂停并提示、音量读数与 `aria-valuetext` |
-| `memory-share.spec.js` | 5 | 刷新后续存与重置清空、恢复时不重放彩纸且不恢复火漆印、「换一句」预设循环、桌面复制链接、触屏 `navigator.share` |
-| `responsive.spec.js` | 9 | 六档视口与滚动到底部后无横向溢出；移动端菜单开合、焦点归还、Esc 关闭、触控挂载愿望 |
-| `accessibility.spec.js` | 6 | 语言与地标、跳转链接首个可聚焦、按钮均有可访问名称、表单标签关联、`aria-pressed` / `aria-live` |
+| 用例文件                     | 条数 | 关注点                                                                           |
+| ------------------------ | -- | ----------------------------------------------------------------------------- |
+| `home.spec.js`           | 5  | 标题唯一、区块与页脚齐全、导航随滚动高亮、无横向溢出                                                    |
+| `globe.spec.js`          | 5  | 点亮 / 复原、按钮联动、键盘 Enter 点亮、指针视差与移出回正、reduced-motion 下仍可点亮                       |
+| `wish-tree.spec.js`      | 5  | 计数与进度同步、取下愿望、逐一点亮 5 枚触发彩纸、一键挂满与重置                                             |
+| `greeting-card.spec.js`  | 6  | 输入实时同步、三套主题互斥、空祝福拦截并聚焦、盖章后修改自动解封、导出文件为 1200 × 900 的合法 PNG（校验文件名、文件头与 IHDR 宽高） |
+| `fireside-radio.spec.js` | 5  | 播放 / 暂停、逐层关闭时标题联动、全关自动暂停并提示、音量读数与 `aria-valuetext`                            |
+| `memory-share.spec.js`   | 5  | 刷新后续存与重置清空、恢复时不重放彩纸且不恢复火漆印、「换一句」预设循环、桌面复制链接、触屏 `navigator.share`              |
+| `responsive.spec.js`     | 9  | 六档视口与滚动到底部后无横向溢出；移动端菜单开合、焦点归还、Esc 关闭、触控挂载愿望                                   |
+| `accessibility.spec.js`  | 6  | 语言与地标、跳转链接首个可聚焦、按钮均有可访问名称、表单标签关联、`aria-pressed` / `aria-live`                 |
 
 **持续集成**：`.github/workflows/ci.yml` 在 push 到 `main`、PR 和手动触发时运行：`npm ci` → `npm run lint` → 安装 Chromium → `npm test`，并把 `playwright-report/` 作为产物上传（保留 7 天）。CI 下重试 2 次、并发 2 个 worker。
 
+推送后如果希望在 README 顶部显示 CI 状态徽章，把下面这行加到标题下方（替换用户名与仓库名）：
+
+```markdown
+[![CI](https://github.com/<你的用户名>/<仓库名>/actions/workflows/ci.yml/badge.svg)](https://github.com/<你的用户名>/<仓库名>/actions)
+```
+
+> 默认不内置徽章：仓库内的相对路径徽章只在 GitHub 网页上有效，本地 Markdown 预览会显示为图片加载失败；写死绝对地址则在推送前同样无法显示。
+
 ## 可调参数
 
-| 想调整 | 位置 |
-| --- | --- |
-| 配色、字体栈、圆角、阴影 | `styles.css` 顶部 `:root` 的 CSS 变量 |
-| 五枚愿望挂饰的文案、坐标、颜色 | `app.js` 的 `WISHES` |
-| 三套贺卡底色 | `app.js` 的 `CARD_THEMES` |
-| 「换一句」的预设祝福 | `app.js` 的 `BLESSING_PRESETS` |
-| 本地存储键名 | `app.js` 的 `STORAGE_KEY` |
-| 八音盒旋律与节拍 | `app.js` 的 `MUSIC_BOX_MELODY`、`MUSIC_BOX_BEAT` |
-| 导出图片尺寸与绘制内容 | `app.js` 的 `buildCardCanvas` |
-| 测试静态服务端口 | 环境变量 `PORT`（默认 4173） |
+| 想调整             | 位置                                             |
+| --------------- | ---------------------------------------------- |
+| 配色、字体栈、圆角、阴影    | `styles.css` 顶部 `:root` 的 CSS 变量               |
+| 五枚愿望挂饰的文案、坐标、颜色 | `app.js` 的 `WISHES`                            |
+| 三套贺卡底色          | `app.js` 的 `CARD_THEMES`                       |
+| 「换一句」的预设祝福      | `app.js` 的 `BLESSING_PRESETS`                  |
+| 本地存储键名          | `app.js` 的 `STORAGE_KEY`                       |
+| 八音盒旋律与节拍        | `app.js` 的 `MUSIC_BOX_MELODY`、`MUSIC_BOX_BEAT` |
+| 导出图片尺寸与绘制内容     | `app.js` 的 `buildCardCanvas`                   |
+| 测试静态服务端口        | 环境变量 `PORT`（默认 4173）                           |
 
-## 部署
+## 部署（维护者参考）
 
-站点没有构建步骤，也不需要服务端。
+本节面向需要自行托管或 fork 后重新发布的维护者，普通访客无需阅读，直接访问线上页面即可。
 
-**GitHub Pages**：Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save。约 1–2 分钟后可访问 `https://<用户名>.github.io/<仓库名>/`。仓库自带的 CI 只负责测试与报告，不参与部署，Pages 直接托管分支上的静态文件。
+站点没有构建步骤，也不需要服务端。在 GitHub 上：Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save。约 1–2 分钟后可访问 `https://<用户名>.github.io/<仓库名>/`。仓库自带的 CI 只负责测试与报告，不参与部署，Pages 直接托管分支上的静态文件。
 
-**其他静态托管**：把 `index.html`、`styles.css`、`app.js` 放到任意对象存储或 CDN 根目录即可；自定义域名在 Pages 设置里填 Custom domain，并在 DNS 添加 CNAME 记录，HTTPS 证书会自动签发。
+其他静态托管：把 `index.html`、`styles.css`、`app.js` 放到任意对象存储或 CDN 根目录即可；自定义域名在 Pages 设置里填 Custom domain，并在 DNS 添加 CNAME 记录，HTTPS 证书会自动签发。
 
 ## 浏览器兼容与降级
 
