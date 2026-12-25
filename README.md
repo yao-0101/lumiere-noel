@@ -4,7 +4,9 @@
 
 一个圣诞主题的单页互动站点：点亮水晶球、挂满愿望树、生成并导出贺卡、用 Web Audio 实时合成壁炉环境音。
 
-纯静态，运行时零依赖、零构建、零后端；三个文件（`index.html` / `styles.css` / `app.js`）放在任意静态服务器上即可运行。仓库附带 46 条 Playwright 端到端测试和 GitHub Actions 工作流。
+纯静态，运行时零依赖、零构建、零后端，三个文件（`index.html` / `styles.css` / `app.js`）放在任意静态服务器上即可运行。
+
+仓库附带 46 条 Playwright 端到端测试和 GitHub Actions 工作流。
 
 ## 预览
 
@@ -34,22 +36,22 @@
 
 ## 功能与实现
 
-| 模块          | 交互                                    | 实现要点                                                                                                                                                                                                             |
-| ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **01 水晶球**  | 点击水晶球或「摇一摇水晶球」按钮，切换点亮 / 复原状态          | 手写 SVG 树与装饰由 `buildGlobeDecor` 按固定种子（`seededRandom(20261225)`）生成；状态类 `.is-lit` / `.is-shaking`；指针移动写入 `--tilt-x` / `--tilt-y`，CSS 以 `perspective(1100px) rotateX(-3.2deg) rotateY(4.2deg)` 做轻微视差；Web Audio 合成风铃声 |
-| **02 愿望树**  | 5 个愿望 chip 逐枚挂上 / 取下、「全部挂上」「重新挂」      | 挂饰坐标与颜色定义在 `WISHES`；`Set` 维护已挂状态，同步 `aria-pressed` 与进度条 `aria-valuenow`；挂满 5 枚触发 `.is-complete` 并生成 28 片 CSS 彩纸（3.4s 后自动移除）                                                                                      |
-| **03 贺卡**   | 输入收件人 / 署名 / 祝福语，切换 3 套底色，盖火漆印，导出 PNG | 输入事件直写预览节点（`updateCardLive`）；三套主题色板在 `CARD_THEMES`；火漆印为 `.is-sealed` 状态，修改任一字段自动解封；导出由离屏 Canvas 按 1200 × 900 重绘全部元素后 `toBlob('image/png')`，文件名 `微光圣诞贺卡-{主题名}-给{收件人}.png`                                         |
-| **04 壁炉电台** | 播放 / 暂停，炉火、风雪、八音盒三层独立开关，音量滑块          | 单个 `AudioContext` 懒初始化；复用一段 3 秒布朗噪声缓冲：炉火 = `lowpass` + 随机噼啪包络，风雪 = `bandpass` + LFO 调制，八音盒 = 正弦基频 + 三角泛音按 `MUSIC_BOX_MELODY` 调度（节拍 `0.34s`）；三层全关自动暂停，`visibilitychange` 切后台自动暂停                                  |
-| **本地记忆**    | 刷新后恢复愿望与贺卡草稿                          | 键名 `lumiere-noel:v1`，读写包在 `try/catch` 中，隐私模式或配额不足时静默降级                                                                                                                                                           |
-| **分享**      | 桌面一键复制链接；触屏调起系统分享                     | 桌面用 Clipboard API；`matchMedia('(pointer: coarse)')` 命中时改为 `navigator.share`，不支持或取消时回退复制                                                                                                                          |
+| 模块            | 交互                                                         | 实现要点                                                     |
+| --------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| **01 水晶球**   | 点击水晶球或「摇一摇水晶球」按钮，切换点亮 / 复原状态        | 手写 SVG 树与装饰由 `buildGlobeDecor` 按固定种子（`seededRandom(20261225)`）生成，状态类 `.is-lit` / `.is-shaking`，指针移动写入 `--tilt-x` / `--tilt-y`，CSS 以 `perspective(1100px) rotateX(-3.2deg) rotateY(4.2deg)` 做轻微视差，Web Audio 合成风铃声 |
+| **02 愿望树**   | 5 个愿望 chip 逐枚挂上 / 取下、「全部挂上」「重新挂」        | 挂饰坐标与颜色定义在 `WISHES`，`Set` 维护已挂状态，同步 `aria-pressed` 与进度条 `aria-valuenow`，挂满 5 枚触发 `.is-complete` 并生成 28 片 CSS 彩纸（3.4s 后自动移除） |
+| **03 贺卡**     | 输入收件人 / 署名 / 祝福语，切换 3 套底色，盖火漆印，导出 PNG | 输入事件直写预览节点（`updateCardLive`），三套主题色板在 `CARD_THEMES`，火漆印为 `.is-sealed` 状态，修改任一字段自动解封；导出由离屏 Canvas 按 1200 × 900 重绘全部元素后 `toBlob('image/png')`，文件名 `微光圣诞贺卡-{主题名}-给{收件人}.png` |
+| **04 壁炉电台** | 播放 / 暂停，炉火、风雪、八音盒三层独立开关，音量滑块        | 单个 `AudioContext` 懒初始化，复用一段 3 秒布朗噪声缓冲：炉火 = `lowpass` + 随机噼啪包络，风雪 = `bandpass` + LFO 调制，八音盒 = 正弦基频 + 三角泛音按 `MUSIC_BOX_MELODY` 调度（节拍 `0.34s`），三层全关自动暂停，`visibilitychange` 切后台自动暂停 |
+| **本地记忆**    | 刷新后恢复愿望与贺卡草稿                                     | 键名 `lumiere-noel:v1`，读写包在 `try/catch` 中，隐私模式或配额不足时静默降级 |
+| **分享**        | 桌面一键复制链接；触屏调起系统分享                           | 桌面用 Clipboard API，`matchMedia('(pointer: coarse)')` 命中时改为 `navigator.share`，不支持或取消时回退复制 |
 
 ## 技术栈与约束
 
-- **HTML / CSS**：原生语义标签；CSS 自定义属性、Grid / Flexbox、`clamp()` 流式字号；无预处理器。
+- **HTML / CSS**：原生语义标签，CSS 自定义属性、Grid / Flexbox、`clamp()` 流式字号，无预处理器。
 - **JavaScript**：单文件 IIFE（`'use strict'`），ES2017+ 语法，无框架、无模块打包器、无 polyfill。
 - **浏览器 API**：Canvas 2D（首屏雪粒、贺卡导出）、Web Audio API（风铃与环境音）、IntersectionObserver（导航高亮、入场动画、雪粒离屏暂停）、`localStorage`、`navigator.share`。除 IntersectionObserver 有特性检测外，其余能力不可用时均有降级路径。
 - **外部请求**：仅 Google Fonts（Noto Serif SC、Noto Sans SC、Outfit、Caveat），字体加载失败时回退到系统字体，不影响布局与功能。无接口请求、无统计埋点、无 Cookie。
-- **开发依赖**：Node.js ≥ 18，`@playwright/test ^1.66.1`；仅用于测试与本地静态服务，不影响部署产物。
+- **开发依赖**：Node.js ≥ 18，`@playwright/test ^1.66.1`，仅用于测试与本地静态服务，不影响部署产物。
 
 ## 目录结构
 
@@ -84,7 +86,7 @@
 
 ## 本地运行
 
-不需要任何构建步骤。任选一种方式：
+不需要任何构建步骤，任选一种方式：
 
 ```bash
 # 方式一：任意静态服务器
@@ -94,7 +96,7 @@ python -m http.server 8080
 npm start                      # http://127.0.0.1:4173
 ```
 
-也可以直接双击 `index.html`。但 `file://` 协议下 Clipboard API 不可用（点击分享会给出提示），且部分浏览器对本地字体的处理不同，日常开发建议使用本地服务器。
+也可以直接双击 `index.html`，但 `file://` 协议下 Clipboard API 不可用（点击分享会给出提示），且部分浏览器对本地字体的处理不同，日常开发建议使用本地服务器。
 
 ## 实现说明
 
@@ -111,7 +113,7 @@ npm start                      # http://127.0.0.1:4173
 
 - 恢复愿望时调用 `addWish(id, { silent: true })`，不会重放提示音、彩纸或满树庆祝，只弹出一次轻提示；「重新挂」会同步清空存储。
 - 恢复贺卡只回填草稿字段与底色，不恢复火漆印状态——未点「盖上火漆印」的始终是草稿。
-- 字数上限：收件人与署名各 12 字符（`slice(0, 12)` + `maxlength`），祝福语 64 字符；计数按去除换行后的码点（`Array.from`）统计，显示在 `#msgCount`。
+- 字数上限：收件人与署名各 12 字符（`slice(0, 12)` + `maxlength`），祝福语 64 字符，计数按去除换行后的码点（`Array.from`）统计，显示在 `#msgCount`。
 
 ### 视觉与动画
 
@@ -124,21 +126,21 @@ npm start                      # http://127.0.0.1:4173
 
 ### 无障碍
 
-- 页面只有一个 `h1`，区块各自带 `aria-labelledby`；顶部有「跳到主要内容」链接且是首个可聚焦元素。
-- 所有切换型控件（水晶球、愿望 chip、主题按钮、电台层开关、播放按钮、火漆印按钮）维护 `aria-pressed`；进度条为 `role="progressbar"` 并同步 `aria-valuenow`；状态变化通过 Toast（`role="status"`）与 `#wishStatus` 播报。
-- 移动端菜单打开时给菜单移除 `inert`、把焦点移入首个链接并限制 Tab 循环；`Esc` 或点击关闭按钮收起，焦点归还给触发按钮。
+- 页面只有一个 `h1`，区块各自带 `aria-labelledby`，顶部有「跳到主要内容」链接且是首个可聚焦元素。
+- 所有切换型控件（水晶球、愿望 chip、主题按钮、电台层开关、播放按钮、火漆印按钮）维护 `aria-pressed`，进度条为 `role="progressbar"` 并同步 `aria-valuenow`，状态变化通过 Toast（`role="status"`）与 `#wishStatus` 播报。
+- 移动端菜单打开时给菜单移除 `inert`、把焦点移入首个链接并限制 Tab 循环，`Esc` 或点击关闭按钮收起，焦点归还给触发按钮。
 - 表单控件均有关联 `<label>`，校验失败时设置 `aria-invalid` 并把焦点移回输入框。
 
 ### 音频
 
-- 首次用户手势后才创建 `AudioContext`；不支持或创建失败时给出提示，页面其余部分不受影响。
+- 首次用户手势后才创建 `AudioContext`，不支持或创建失败时给出提示，页面其余部分不受影响。
 - 三种提示音由 `playChime(kind)` 合成：`shake`（B4 + E5 正弦，0.6s）、`complete`（C5–E5–G5–C6–E6 五音上行，1.35s）、`stamp`（D3 + A3 三角波，0.36s），每次仅创建临时振荡器与增益节点，播放完自动断开。
-- 环境音节点在首次播放时构建一次并常驻：`master gain → destination`；炉火与风雪共用同一 3 秒噪声缓冲，三个分轨各有独立增益，`applyAmbienceMix` 按开关状态做平滑过渡；音量滑块直接写 `master.gain`。
+- 环境音节点在首次播放时构建一次并常驻：`master gain → destination`，炉火与风雪共用同一 3 秒噪声缓冲，三个分轨各有独立增益，`applyAmbienceMix` 按开关状态做平滑过渡，音量滑块直接写 `master.gain`。
 - 八音盒使用前瞻调度（`scheduleMusic`），旋律为公有领域《平安夜》。
 
 ### 贺卡导出
 
-`buildCardCanvas(canvas, options)` 在离屏 Canvas 上以 1200 × 900 重绘：背景渐变、月亮与星点、边框、主题色文字、火漆印图案；绘制前调用 `ensureCanvasFonts()` 等待字体就绪，避免导出图回退字体。导出优先 `canvas.toBlob`，失败时退回 `toDataURL`。全程在本地完成，图片不上传。
+`buildCardCanvas(canvas, options)` 在离屏 Canvas 上以 1200 × 900 重绘：背景渐变、月亮与星点、边框、主题色文字、火漆印图案，绘制前调用 `ensureCanvasFonts()` 等待字体就绪，避免导出图回退字体。导出优先 `canvas.toBlob`，失败时退回 `toDataURL`。（全程在本地完成，图片不上传）
 
 ## 自动化测试
 
@@ -158,9 +160,9 @@ npm run test:ui       # Playwright 测试面板
 npm run report        # 查看上次的 HTML 报告
 ```
 
-**测试基础设施**：`playwright.config.js` 的 `webServer` 会自动启动 `tests/static-server.js`（本地已运行时复用）；默认视口 1440 × 900，`locale: 'zh-CN'`，`acceptDownloads: true`；启动参数带 `--autoplay-policy=no-user-gesture-required`，保证无头环境中 Web Audio 可以启动；`trace` 仅在首次重试时录制——部分 Windows 环境下本地开启 trace 会拖慢浏览器上下文关闭。
+**测试基础设施**：`playwright.config.js` 的 `webServer` 会自动启动 `tests/static-server.js`（本地已运行时复用），默认视口 1440 × 900，`locale: 'zh-CN'`，`acceptDownloads: true`，启动参数带 `--autoplay-policy=no-user-gesture-required`，保证无头环境中 Web Audio 可以启动，`trace` 仅在首次重试时录制——部分 Windows 环境下本地开启 trace 会拖慢浏览器上下文关闭。
 
-**夹具行为**（`tests/fixtures.js`）：每个用例打开 `/`，等待 `document.fonts.ready`（最多 4 秒），并收集 `pageerror` 与非字体类的 `console.error`；字体加载失败（离线或网络受限）产生的噪声被过滤，保证测试不依赖外网。
+**夹具行为**（`tests/fixtures.js`）：每个用例打开 `/`，等待 `document.fonts.ready`（最多 4 秒），并收集 `pageerror` 与非字体类的 `console.error`，字体加载失败（离线或网络受限）产生的噪声被过滤，保证测试不依赖外网。
 
 | 用例文件                     | 条数 | 关注点                                                                           |
 | ------------------------ | -- | ----------------------------------------------------------------------------- |
@@ -195,22 +197,22 @@ npm run report        # 查看上次的 HTML 报告
 站点没有构建步骤，也不需要服务端。在 GitHub 上：Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save。约 1–2 分钟后可访问 `https://<用户名>.github.io/<仓库名>/`。仓库自带的 CI 只负责测试与报告，不参与部署，Pages 直接托管分支上的静态文件。
 
 
-其他静态托管：把 `index.html`、`styles.css`、`app.js` 放到任意对象存储或 CDN 根目录即可；自定义域名在 Pages 设置里填 Custom domain，并在 DNS 添加 CNAME 记录，HTTPS 证书会自动签发。
+其他静态托管：把 `index.html`、`styles.css`、`app.js` 放到任意对象存储或 CDN 根目录即可，自定义域名在 Pages 设置里填 Custom domain，并在 DNS 添加 CNAME 记录，HTTPS 证书会自动签发。
 
 ## 浏览器兼容与降级
 
 支持近两年的 Chrome / Edge / Firefox / Safari。
 
-- **Web Audio**：需要用户手势触发；不可用时电台显示提示，其余交互照常。
-- **Clipboard API**：仅在 `https://` 或 `localhost` 下可用；本地 `file://` 打开时点击分享会提示手动复制。
-- **`navigator.share`**：仅部分移动端浏览器支持；不支持时回退为复制链接。
+- **Web Audio**：需要用户手势触发，不可用时电台显示提示，其余交互照常。
+- **Clipboard API**：仅在 `https://` 或 `localhost` 下可用，本地 `file://` 打开时点击分享会提示手动复制。
+- **`navigator.share`**：仅部分移动端浏览器支持，不支持时回退为复制链接。
 - **`localStorage`**：隐私模式或禁用存储时 `storage.read` / `write` 的异常被捕获，降级为「不记忆」，不留报错。
 - **`prefers-reduced-motion`**：CSS 与 JS 两侧均按上文降级。
 
 ## 已知限制与取舍
 
-- 字体通过 Google Fonts 在线加载，离线时回退系统字体；中文字体按 unicode-range 切片，首次加载字体请求较多。没有自托管字体，是为了避免引入上百个字体分片文件、保持仓库轻量。
-- 选择单文件 IIFE 而非 ES Modules：`file://` 直接打开即可运行，不需要本地服务器，也便于复制到任意静态托管。代价是 `app.js` 较长，继续扩展时建议按小节拆分。
+- 字体通过 Google Fonts 在线加载，离线时回退系统字体，中文字体按 unicode-range 切片，首次加载字体请求较多，没有自托管字体，是为了避免引入上百个字体分片文件、保持仓库轻量。
+- 选择单文件 IIFE 而非 ES Modules：`file://` 直接打开即可运行，不需要本地服务器，也便于复制到任意静态托管，代价是 `app.js` 较长，继续扩展时建议按小节拆分。
 - 环境音只有总音量可调，炉火 / 风雪 / 八音盒三层没有单独音量滑块。
 - 贺卡导出固定为 1200 × 900 PNG，不提供尺寸选项。
 
