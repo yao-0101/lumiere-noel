@@ -9,12 +9,12 @@
 ## 预览
 
 | 桌面端 · 首屏 | 桌面端 · 愿望树 |
-| --- | --- |
-| ![桌面端首屏](docs/screenshots/desktop-hero.jpg) | ![愿望树挂满](docs/screenshots/desktop-tree.jpg) |
+| :---: | :---: |
+| ![桌面端首屏](docs/screenshots/desktop-hero.jpg) | ![愿望树满树](docs/screenshots/desktop-tree.jpg) |
 | **桌面端 · 贺卡与火漆印** | **桌面端 · 壁炉电台** |
 | ![贺卡与火漆印](docs/screenshots/desktop-card.jpg) | ![壁炉电台播放中](docs/screenshots/desktop-fireside.jpg) |
 | **移动端 · 首屏（390 × 844 渲染）** | **导出的贺卡 PNG（1200 × 900）** |
-| <div align="center"><img src="docs/screenshots/mobile-hero.jpg" width="160" alt="移动端首屏"></div> | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
+| ![移动端首屏](docs/screenshots/mobile-hero.jpg) | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
 
 ## 功能与实现
 
