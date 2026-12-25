@@ -44,8 +44,11 @@ test.describe('01 · 水晶球点亮', () => {
     await expect.poll(() => page.evaluate(() => {
       return parseFloat(document.querySelector('#hero').style.getPropertyValue('--tilt-x') || '0');
     })).toBeGreaterThan(0.3);
-    const after = await stage.evaluate((el) => getComputedStyle(el).transform);
-    expect(after).not.toBe(before);
+    // transform 带 0.5s 过渡，指针触发后需等计算值真正离开初始矩阵，不能立刻读取
+    await expect.poll(
+      () => stage.evaluate((el) => getComputedStyle(el).transform),
+      { timeout: 4_000, message: '水晶球舞台应随指针产生偏转' },
+    ).not.toBe(before);
 
     // 指针移到导航栏（hero 之外），舞台回正
     await page.mouse.move(12, 12);
