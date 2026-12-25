@@ -1,6 +1,6 @@
 # 微光圣诞 · LUMIÈRE NOËL
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+![CI](../../actions/workflows/ci.yml/badge.svg)
 
 一个圣诞主题的单页互动站点：点亮水晶球、挂满愿望树、生成并导出贺卡、用 Web Audio 实时合成壁炉环境音。
 
@@ -8,13 +8,29 @@
 
 ## 预览
 
-| 桌面端 · 首屏 | 桌面端 · 愿望树 |
-| :---: | :---: |
-| ![桌面端首屏](docs/screenshots/desktop-hero.jpg) | ![愿望树满树](docs/screenshots/desktop-tree.jpg) |
-| **桌面端 · 贺卡与火漆印** | **桌面端 · 壁炉电台** |
-| ![贺卡与火漆印](docs/screenshots/desktop-card.jpg) | ![壁炉电台播放中](docs/screenshots/desktop-fireside.jpg) |
-| **移动端 · 首屏（390 × 844 渲染）** | **导出的贺卡 PNG（1200 × 900）** |
-| ![移动端首屏](docs/screenshots/mobile-hero.jpg) | ![导出的贺卡](docs/screenshots/exported-card.jpg) |
+**桌面端 · 首屏**
+
+![桌面端首屏](docs/screenshots/desktop-hero.jpg)
+
+**桌面端 · 愿望树（挂满 5 枚愿望）**
+
+![愿望树满树](docs/screenshots/desktop-tree.jpg)
+
+**桌面端 · 贺卡与火漆印**
+
+![贺卡与火漆印](docs/screenshots/desktop-card.jpg)
+
+**桌面端 · 壁炉电台**
+
+![壁炉电台播放中](docs/screenshots/desktop-fireside.jpg)
+
+**移动端 · 首屏（390 × 844 渲染）**
+
+![移动端首屏](docs/screenshots/mobile-hero.jpg)
+
+**导出的贺卡（PNG，1200 × 900）**
+
+![导出的贺卡](docs/screenshots/exported-card.jpg)
 
 ## 功能与实现
 
@@ -177,6 +193,7 @@ npm run report        # 查看上次的 HTML 报告
 本节面向需要自行托管或 fork 后重新发布的维护者，普通访客无需阅读，直接访问线上页面即可。
 
 站点没有构建步骤，也不需要服务端。在 GitHub 上：Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save。约 1–2 分钟后可访问 `https://<用户名>.github.io/<仓库名>/`。仓库自带的 CI 只负责测试与报告，不参与部署，Pages 直接托管分支上的静态文件。
+
 
 其他静态托管：把 `index.html`、`styles.css`、`app.js` 放到任意对象存储或 CDN 根目录即可；自定义域名在 Pages 设置里填 Custom domain，并在 DNS 添加 CNAME 记录，HTTPS 证书会自动签发。
 
