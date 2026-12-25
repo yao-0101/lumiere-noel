@@ -1,8 +1,10 @@
 # 微光圣诞 · LUMIÈRE NOËL
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 > 把今晚，点亮成圣诞。 —— 一个可以亲手点亮、可以听、可以写、可以带走的圣诞夜互动网页。
 
-纯静态：`HTML + CSS + 原生 JS`，零依赖、零构建、零后端，全部交互在浏览器本地完成。
+纯静态：`HTML + CSS + 原生 JS`，运行时零依赖、零构建、零后端，全部交互在浏览器本地完成；仅开发时用 Playwright 跑测试。自带 40 条端到端测试。
 
 ![桌面端首屏](docs/screenshots/desktop-hero.jpg)
 
@@ -47,13 +49,62 @@ python -m http.server 8080
 
 ```
 .
-├── index.html          # 全部结构与手绘 SVG 插画
-├── styles.css          # 设计令牌 + 版式 + 动画 + 响应式
-├── app.js              # 四处互动与音频/Canvas 逻辑
-├── docs/screenshots/   # README 展示图
-├── LICENSE             # MIT
+├── index.html                 # 全部结构与手绘 SVG 插画
+├── styles.css                 # 设计令牌 + 版式 + 动画 + 响应式
+├── app.js                     # 四处互动与音频/Canvas 逻辑
+├── tests/                     # Playwright 端到端测试
+│   ├── static-server.js       # 零依赖静态服务器（供测试启动站点）
+│   ├── fixtures.js            # 公共夹具：打开页面、收集控制台错误、无溢出断言
+│   ├── home.spec.js           # 首屏、区块、导航高亮
+│   ├── globe.spec.js          # 01 水晶球点亮 / 键盘操作 / reduced-motion
+│   ├── wish-tree.spec.js      # 02 愿望树挂载、满树庆祝、重置
+│   ├── greeting-card.spec.js  # 03 贺卡实时预览、主题、火漆印、PNG 导出校验
+│   ├── fireside-radio.spec.js # 04 电台播放、分层开关、音量
+│   ├── responsive.spec.js     # 6 档视口无横向溢出、移动端菜单与触控
+│   └── accessibility.spec.js  # 语义、可访问名称、aria 状态
+├── playwright.config.js
+├── .github/workflows/ci.yml   # push / PR 时自动跑测试
+├── docs/screenshots/          # README 展示图
+├── LICENSE
 └── README.md
 ```
+
+## 自动化测试
+
+用 [Playwright](https://playwright.dev/) 写的 40 条端到端用例，覆盖四处互动、响应式布局、无障碍基础与边界提示。测试会自动启动本地静态服务器，无需手工开服务。
+
+```bash
+# 1. 安装开发依赖
+npm install
+
+# 2. 准备浏览器（二选一）
+npx playwright install chromium          # 下载 Playwright 自带 Chromium
+# 或者复用系统已安装的 Chrome，免下载：
+#   macOS / Linux / Git Bash：PW_CHANNEL=chrome npm test
+#   PowerShell：$env:PW_CHANNEL="chrome"; npm test
+
+# 3. 运行
+npm test              # 全部用例，无头模式
+npm run test:headed   # 有头模式，亲眼看它操作
+npm run test:ui       # Playwright 交互式测试面板
+npm run report        # 查看上一次的 HTML 报告
+```
+
+**覆盖范围**
+
+| 用例文件 | 关注点 |
+| --- | --- |
+| `home.spec.js` | 标题唯一、区块与页脚齐全、导航随滚动高亮、无横向溢出 |
+| `globe.spec.js` | 点亮 / 复原、按钮联动、键盘 Enter 可点亮、`prefers-reduced-motion` 降级后仍可用 |
+| `wish-tree.spec.js` | 计数与进度同步、取下愿望、逐一点亮 5 枚触发彩纸、一键挂满与重置 |
+| `greeting-card.spec.js` | 输入实时同步、三套主题互斥、空祝福拦截盖章并聚焦、盖章后修改自动解封、导出文件为 1200×900 的合法 PNG（校验文件名与文件头） |
+| `fireside-radio.spec.js` | 播放 / 暂停、逐层关闭标题联动、全关自动暂停与提示、音量读数与无障碍文本 |
+| `responsive.spec.js` | 360 / 390 / 820 / 1280 / 1440 / 1920 六档视口无溢出；移动端菜单开合、焦点归还、Esc 关闭、触控挂愿望 |
+| `accessibility.spec.js` | 语言与地标、跳转链接首个可聚焦、所有按钮 / 链接有可访问名称、表单标签关联、`aria-pressed` / `aria-live` |
+
+**持续集成**：仓库自带 GitHub Actions 工作流（`.github/workflows/ci.yml`），每次 push 或 PR 都会在全新环境里安装依赖、运行全部用例，并把 HTML 报告作为产物上传。推送后在仓库的 **Actions** 页签就能看到绿色的 CI 徽章。
+
+> 小提示：所有用例都在无头 Chromium 中运行，内置了 `--autoplay-policy=no-user-gesture-required` 参数确保 Web Audio 在无头环境也能启动；字体加载失败产生的控制台噪声已在夹具里过滤，所以离线也能稳定通过。
 
 ## 想改哪里
 

@@ -5,6 +5,12 @@ Thumbs.db
 .vscode/
 *.swp
 
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # 工具与依赖
 node_modules/
 .tools/
