@@ -1,11 +1,24 @@
 {
   "name": "lumiere-noel",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "微光圣诞 · LUMIÈRE NOËL —— 纯静态的圣诞夜互动网页，带一套 Playwright 端到端测试。",
   "license": "MIT",
+  "keywords": [
+    "christmas",
+    "interactive",
+    "vanilla-js",
+    "web-audio",
+    "canvas",
+    "svg",
+    "playwright"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node tests/static-server.js",
+    "lint": "node scripts/check-syntax.js",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",

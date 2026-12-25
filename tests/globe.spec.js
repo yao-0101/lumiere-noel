@@ -34,6 +34,27 @@ test.describe('01 · 水晶球点亮', () => {
     await expect(page.locator('#globe')).toHaveClass(/is-lit/);
   });
 
+  test('指针移动时水晶球产生轻微视差，移出后回正', async ({ page }) => {
+    const stage = page.locator('#globeStage');
+    const hero = page.locator('#hero');
+    const box = await hero.boundingBox();
+    const before = await stage.evaluate((el) => getComputedStyle(el).transform);
+
+    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.25);
+    await expect.poll(() => page.evaluate(() => {
+      return parseFloat(document.querySelector('#hero').style.getPropertyValue('--tilt-x') || '0');
+    })).toBeGreaterThan(0.3);
+    const after = await stage.evaluate((el) => getComputedStyle(el).transform);
+    expect(after).not.toBe(before);
+
+    // 指针移到导航栏（hero 之外），舞台回正
+    await page.mouse.move(12, 12);
+    await expect.poll(() => page.evaluate(() => {
+      return document.querySelector('#hero').style.getPropertyValue('--tilt-x');
+    })).toBe('0');
+    await expect.poll(() => stage.evaluate((el) => getComputedStyle(el).transform)).toBe(before);
+  });
+
   test('开启 prefers-reduced-motion 后仍可点亮，且不报错', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload({ waitUntil: 'domcontentloaded' });

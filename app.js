@@ -15,6 +15,31 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const rand = (min, max) => min + Math.random() * (max - min);
 
+  /* ------------------------------------------------------------
+     Local memory: keeps wishes & card draft across refreshes.
+     Stored in localStorage only — nothing ever leaves the device.
+  ------------------------------------------------------------ */
+  const STORAGE_KEY = 'lumiere-noel:v1';
+  const storage = {
+    read() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : null;
+        return data && typeof data === 'object' ? data : {};
+      } catch (error) {
+        return {};
+      }
+    },
+    write(patch) {
+      try {
+        const next = Object.assign({}, storage.read(), patch);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch (error) {
+        /* 无痕模式或存储配额不足时静默降级，不影响任何互动 */
+      }
+    }
+  };
+
   function seededRandom(seed) {
     let value = seed >>> 0;
     return function () {
@@ -344,13 +369,25 @@
     });
 
     hero.addEventListener('pointermove', (event) => {
-      if (event.pointerType === 'touch' || !heroGlow) return;
+      if (event.pointerType === 'touch') return;
       const rect = hero.getBoundingClientRect();
       const x = clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100);
       const y = clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100);
-      hero.style.setProperty('--mx', `${x.toFixed(1)}%`);
-      hero.style.setProperty('--my', `${y.toFixed(1)}%`);
+      if (heroGlow) {
+        hero.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        hero.style.setProperty('--my', `${y.toFixed(1)}%`);
+      }
+      // 让水晶球跟着指针轻轻偏转，产生一点实体的纵深
+      if (!reduceMotion && globeStage) {
+        hero.style.setProperty('--tilt-x', ((x - 50) / 50).toFixed(3));
+        hero.style.setProperty('--tilt-y', ((y - 50) / 50).toFixed(3));
+      }
     }, { passive: true });
+
+    hero.addEventListener('pointerleave', () => {
+      hero.style.setProperty('--tilt-x', '0');
+      hero.style.setProperty('--tilt-y', '0');
+    });
   }
 
   /* ------------------------------------------------------------
@@ -569,14 +606,21 @@
     }
   }
 
-  function addWish(id) {
+  function persistWishes() {
+    storage.write({ wishes: Array.from(wishState) });
+  }
+
+  function addWish(id, options) {
     if (wishState.has(id) || !WISHES[id] || !wishOrnaments) return;
+    const silent = Boolean(options && options.silent);
     const wasComplete = wishState.size === 5;
     wishState.add(id);
     const ornament = buildOrnament(id);
     wishOrnaments.appendChild(ornament);
     ornamentMap.set(id, ornament);
     syncWishUI();
+    if (silent) return;
+    persistWishes();
     if (!wasComplete && wishState.size === 5) celebrateTree();
   }
 
@@ -587,6 +631,7 @@
     if (ornament) ornament.remove();
     ornamentMap.delete(id);
     syncWishUI();
+    persistWishes();
   }
 
   function resetWishes() {
@@ -596,6 +641,7 @@
     if (wishOrnaments) wishOrnaments.textContent = '';
     ornamentMap.clear();
     syncWishUI();
+    persistWishes();
   }
 
   if (treeStage && wishOrnaments) {
@@ -621,6 +667,15 @@
     }
 
     if (wishReset) wishReset.addEventListener('click', resetWishes);
+
+    // 回访时把上次挂在树上的愿望接回来（不重放音效与彩纸）
+    const savedWishes = storage.read().wishes;
+    const restorable = Array.isArray(savedWishes)
+      ? savedWishes.filter((id) => WISHES[id] && !wishState.has(id))
+      : [];
+    restorable.forEach((id) => addWish(id, { silent: true }));
+    if (restorable.length) showToast('已把上次的愿望接回树上了。', 2400);
+
     syncWishUI();
   }
 
@@ -641,6 +696,15 @@
   const sealBtnLabel = $('#sealBtnLabel');
   const saveCardBtn = $('#saveCardBtn');
   const saveCardLabel = $('#saveCardLabel');
+  const presetBtn = $('#presetBtn');
+
+  const BLESSING_PRESETS = [
+    '愿今年的圣诞，有人与你立黄昏，有人问你粥可温。',
+    '平安夜吃一颗苹果，往后的日子都平平安安、亮亮堂堂。',
+    '愿你想念的人，正好也在想念你。圣诞快乐。',
+    '把这一年的辛苦都留在雪里，明年只带着光往前走。',
+    '愿你有热汤、有暖灯、有好梦，还有一个愿意陪你过冬的人。'
+  ];
 
   const CARD_THEMES = {
     pine: {
@@ -681,6 +745,17 @@
     };
   }
 
+  function persistCard() {
+    storage.write({
+      card: {
+        to: toInput ? toInput.value : '',
+        from: fromInput ? fromInput.value : '',
+        message: messageInput ? messageInput.value : '',
+        theme: activeTheme
+      }
+    });
+  }
+
   function updateCardLive() {
     if (!greetingCard) return;
     const content = getCardContent();
@@ -718,10 +793,20 @@
       option.classList.toggle('is-active', active);
       option.setAttribute('aria-pressed', String(active));
     });
+    persistCard();
     unsealCard();
   }
 
   if (greetingCard) {
+    // 回访时恢复上次没寄出的草稿（收件人、署名、祝福语与底色）
+    const savedCard = storage.read().card;
+    if (savedCard && typeof savedCard === 'object') {
+      if (toInput && typeof savedCard.to === 'string') toInput.value = savedCard.to.slice(0, 12);
+      if (fromInput && typeof savedCard.from === 'string') fromInput.value = savedCard.from.slice(0, 12);
+      if (messageInput && typeof savedCard.message === 'string') messageInput.value = savedCard.message.slice(0, 64);
+      if (CARD_THEMES[savedCard.theme]) setTheme(savedCard.theme);
+    }
+
     updateCardLive();
 
     [toInput, fromInput, messageInput].forEach((input) => {
@@ -729,12 +814,22 @@
       input.addEventListener('input', () => {
         updateCardLive();
         unsealCard();
+        persistCard();
       });
     });
 
     themeOptions.forEach((option) => {
       option.addEventListener('click', () => setTheme(option.dataset.theme));
     });
+
+    if (presetBtn && messageInput) {
+      presetBtn.addEventListener('click', () => {
+        const current = messageInput.value.trim();
+        const index = BLESSING_PRESETS.indexOf(current);
+        messageInput.value = BLESSING_PRESETS[(index + 1) % BLESSING_PRESETS.length];
+        messageInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
 
     if (sealBtn) {
       sealBtn.addEventListener('click', () => {
@@ -1484,9 +1579,22 @@
      Footer share
   ------------------------------------------------------------ */
   const shareBtn = $('#shareBtn');
+  const shareLabel = $('#shareLabel');
+  const coarsePointer = window.matchMedia('(pointer: coarse)');
   if (shareBtn) {
+    // 触屏设备优先唤起居中的系统分享面板；桌面端保持一键复制链接
+    if (shareLabel && coarsePointer.matches) shareLabel.textContent = '分享这束微光';
     shareBtn.addEventListener('click', async () => {
       const shareUrl = window.location.href;
+      if (coarsePointer.matches && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: doc.title, text: '把今晚，点亮成圣诞。', url: shareUrl });
+          showToast('谢谢你把这一束微光分享出去。');
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(shareUrl);

@@ -446,7 +446,10 @@
             <div class="field">
               <div class="label-row">
                 <label for="messageInput">写一句祝福</label>
-                <span class="char-count" id="msgCount">25 / 64</span>
+                <div class="label-tools">
+                  <button class="preset-btn" id="presetBtn" type="button">换一句</button>
+                  <span class="char-count" id="msgCount">25 / 64</span>
+                </div>
               </div>
               <textarea id="messageInput" name="message" rows="3" maxlength="64" placeholder="写下一句想对 TA 说的话…">愿今年的圣诞，有人与你立黄昏，有人问你粥可温。</textarea>
             </div>
@@ -656,7 +659,7 @@
           <p>把这份微光，分享给你想念的人。</p>
           <button class="btn btn-primary btn-lg" id="shareBtn" type="button">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2A5 5 0 0 0 12 4l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>
-            复制页面链接
+            <span id="shareLabel">复制页面链接</span>
           </button>
         </div>
       </div>
