@@ -1,7 +1,7 @@
 // @ts-check
 const { test, expect, scrollToSection } = require('./fixtures');
 
-const ALL_WISHES = ['peace', 'reunion', 'loved', 'courage', 'luck'];
+const ALL_WISHES = ['peace', 'health', 'wealth', 'courage', 'luck'];
 
 test.describe('02 · 愿望树', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,6 +16,22 @@ test.describe('02 · 愿望树', () => {
     await expect(page.locator('.wish-chip[aria-pressed="true"]')).toHaveCount(0);
     await expect(page.locator('#wishReset')).toBeHidden();
     await expect(page.locator('#wishAll')).toBeVisible();
+  });
+
+  test('五个愿望文案与彩球颜色一一对应且互不重复', async ({ page }) => {
+    const chips = page.locator('.wish-chip');
+    await expect(chips).toHaveCount(5);
+    await expect(chips.locator('span:nth-child(2)')).toHaveText(['平安', '健康', '财富', '勇气', '好运']);
+
+    const dots = await chips.evaluateAll((els) => els.map((el) => getComputedStyle(el.querySelector('.wish-dot')).getPropertyValue('--dot').trim()));
+    expect(dots).toEqual(['#D85043', '#4FA878', '#E6B34A', '#4F86C8', '#E68CA6']);
+    expect(new Set(dots).size).toBe(5);
+
+    for (const id of ALL_WISHES) {
+      await page.locator(`.wish-chip[data-wish="${id}"]`).click();
+    }
+    const ornaments = await page.locator('#wishOrnaments > g').evaluateAll((els) => els.map((el) => el.querySelector('circle').getAttribute('fill')));
+    expect(ornaments.slice().sort()).toEqual(dots.slice().sort());
   });
 
   test('挂上一个愿望：计数、进度、挂饰与状态文案同步', async ({ page }) => {
@@ -51,7 +67,7 @@ test.describe('02 · 愿望树', () => {
     await expect(page.locator('#wishProgress')).toHaveAttribute('aria-valuenow', '5');
     await expect(page.locator('#treeStage')).toHaveClass(/is-complete/);
     await expect(page.locator('#wishOrnaments > g')).toHaveCount(5);
-    await expect(page.locator('#wishStatus')).toHaveText('愿望已满树。圣诞快乐，愿你被温柔的微光围绕。');
+    await expect(page.locator('#wishStatus')).toHaveText('愿望已满，圣诞快乐，愿你被温柔的微光围绕。');
     await expect(page.locator('#wishAll')).toBeHidden();
     await expect(page.locator('#wishReset')).toBeVisible();
     // 庆祝彩纸

@@ -67,9 +67,9 @@ test.describe('移动端 · 导航与触控', () => {
     await expect(page.locator('#globe')).toHaveClass(/is-lit/);
 
     await scrollToSection(page, '#tree');
-    await page.locator('.wish-chip[data-wish="loved"]').tap();
+    await page.locator('.wish-chip[data-wish="wealth"]').tap();
     await expect(page.locator('#wishCount')).toHaveText('1');
-    await expect(page.locator('.wish-chip[data-wish="loved"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.wish-chip[data-wish="wealth"]')).toHaveAttribute('aria-pressed', 'true');
     expect(page.__errors).toEqual([]);
   });
 });

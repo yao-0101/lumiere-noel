@@ -510,10 +510,10 @@
   const treeSnow = $('#treeSnow');
   const WISHES = {
     peace: { label: '平安', x: 179, y: 207, r: 13.5, color: '#D85043' },
-    reunion: { label: '团圆', x: 264, y: 242, r: 12.5, color: '#EDBD62' },
-    loved: { label: '被爱', x: 156, y: 308, r: 12, color: '#F6E2C2' },
-    courage: { label: '勇气', x: 283, y: 348, r: 14, color: '#C94036' },
-    luck: { label: '好运', x: 208, y: 390, r: 12.5, color: '#E9A843' }
+    health: { label: '健康', x: 264, y: 242, r: 12.5, color: '#4FA878' },
+    wealth: { label: '财富', x: 156, y: 308, r: 12, color: '#E6B34A' },
+    courage: { label: '勇气', x: 283, y: 348, r: 14, color: '#4F86C8' },
+    luck: { label: '好运', x: 208, y: 390, r: 12.5, color: '#E68CA6' }
   };
   const wishState = new Set();
   const ornamentMap = new Map();
@@ -573,7 +573,7 @@
 
   function describeWishStatus(count) {
     if (count === 0) return '每挂上一个愿望，树就会亮一点。';
-    if (count >= 5) return '愿望已满树。圣诞快乐，愿你被温柔的微光围绕。';
+    if (count >= 5) return '愿望已满，圣诞快乐，愿你被温柔的微光围绕。';
     return `已挂上 ${count} 个愿望，再选 ${5 - count} 个，树梢的星星就会亮起来。`;
   }
 

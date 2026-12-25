@@ -6,7 +6,7 @@
 
 纯静态，运行时零依赖、零构建、零后端，三个文件（`index.html` / `styles.css` / `app.js`）放在任意静态服务器上即可运行。
 
-仓库附带 46 条 Playwright 端到端测试和 GitHub Actions 工作流。
+仓库附带 47 条 Playwright 端到端测试和 GitHub Actions 工作流。
 
 ## 预览
 
@@ -60,7 +60,7 @@
 ├── index.html                 # 页面结构与全部手写 SVG 插画
 ├── styles.css                 # 设计令牌、版式、动画、响应式（约 2800 行）
 ├── app.js                     # 交互逻辑，按注释分节（约 1600 行）
-├── tests/                     # Playwright 端到端测试（8 个 spec，46 条用例）
+├── tests/                     # Playwright 端到端测试（8 个 spec，47 条用例）
 │   ├── static-server.js       # 零依赖静态服务器（默认 4173 端口，可用 PORT 覆盖）
 │   ├── fixtures.js            # 夹具：打开页面、收集控制台错误、无溢出断言
 │   ├── home.spec.js           # 首屏、区块、导航高亮
@@ -154,7 +154,7 @@ PW_CHANNEL=chrome npm test
 $env:PW_CHANNEL="chrome"; npm test
 
 npm run lint          # 零依赖语法检查（app.js / tests / scripts）
-npm test              # 46 条用例，无头模式
+npm test              # 47 条用例，无头模式
 npm run test:headed   # 有头模式
 npm run test:ui       # Playwright 测试面板
 npm run report        # 查看上次的 HTML 报告
@@ -168,7 +168,7 @@ npm run report        # 查看上次的 HTML 报告
 | ------------------------ | -- | ----------------------------------------------------------------------------- |
 | `home.spec.js`           | 5  | 标题唯一、区块与页脚齐全、导航随滚动高亮、无横向溢出                                                    |
 | `globe.spec.js`          | 5  | 点亮 / 复原、按钮联动、键盘 Enter 点亮、指针视差与移出回正、reduced-motion 下仍可点亮                       |
-| `wish-tree.spec.js`      | 5  | 计数与进度同步、取下愿望、逐一点亮 5 枚触发彩纸、一键挂满与重置                                             |
+| `wish-tree.spec.js`      | 6  | 愿望文案与彩球配色互不重复、计数与进度同步、取下愿望、逐一点亮 5 枚触发彩纸、一键挂满与重置                                             |
 | `greeting-card.spec.js`  | 6  | 输入实时同步、三套主题互斥、空祝福拦截并聚焦、盖章后修改自动解封、导出文件为 1200 × 900 的合法 PNG（校验文件名、文件头与 IHDR 宽高） |
 | `fireside-radio.spec.js` | 5  | 播放 / 暂停、逐层关闭时标题联动、全关自动暂停并提示、音量读数与 `aria-valuetext`                            |
 | `memory-share.spec.js`   | 5  | 刷新后续存与重置清空、恢复时不重放彩纸且不恢复火漆印、「换一句」预设循环、桌面复制链接、触屏 `navigator.share`              |
